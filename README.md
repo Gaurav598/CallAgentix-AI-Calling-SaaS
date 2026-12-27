@@ -15,7 +15,7 @@ Leads, callbacks, handoffs, and call outcomes are created by a human reviewing a
 
 ## Local setup
 
-Requires Node.js 20.9+ and PostgreSQL 16+.
+Requires Node.js 22+ and PostgreSQL 17+.
 
 ```bash
 npm ci
