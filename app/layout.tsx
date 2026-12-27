@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     template: "%s | CallAgentix",
   },
   description:
-    "CallAgentix is a B2B AI voice-calling product website with a scripted demonstration and illustrative sales and support workflows.",
+    "CallAgentix workspace for AI voice support and consented sales calls, with a clearly labeled scripted product demo.",
   applicationName: "CallAgentix",
   category: "Artificial intelligence",
   keywords: [
@@ -67,7 +67,14 @@ export const metadata: Metadata = {
     siteName: "CallAgentix",
     type: "website",
     locale: "en_IN",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "CallAgentix AI voice sales and support" }],
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "CallAgentix AI voice sales and support",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",

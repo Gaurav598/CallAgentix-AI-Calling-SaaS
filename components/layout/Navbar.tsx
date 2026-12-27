@@ -39,25 +39,42 @@ export function Navbar(_props: NavbarProps) {
           className="md:hidden relative z-10 p-1 text-slate-700"
           aria-label="Toggle navigation"
         >
-          {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          {isMobileMenuOpen ? (
+            <X className="w-5 h-5" />
+          ) : (
+            <Menu className="w-5 h-5" />
+          )}
         </button>
 
-        {/* Balance the logo so desktop layout stays even */}
-        <div className="hidden md:block w-[120px] shrink-0" aria-hidden />
+        <Link
+          href="/workspace"
+          className="hidden md:inline-flex rounded-full bg-slate-950 px-4 py-2 text-xs font-semibold text-white"
+        >
+          Open workspace
+        </Link>
       </div>
 
       {isMobileMenuOpen && (
-        <div className="md:hidden site-shell mt-3 flex flex-col gap-3 pointer-events-auto">
-          {NAV_LINKS.map((link) => (
+        <div className="md:hidden site-shell mt-3 pointer-events-auto">
+          <div className="flex flex-col gap-3 rounded-2xl border border-slate-200/90 bg-white/95 p-4 shadow-[0_16px_40px_-20px_rgba(15,23,42,0.3)] backdrop-blur-md">
             <Link
-              key={link.label}
-              href={link.href}
+              href="/workspace"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="text-sm font-medium text-slate-700"
+              className="text-sm font-semibold text-slate-900"
             >
-              {link.label}
+              Open workspace
             </Link>
-          ))}
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.label}
+                href={link.href}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="text-sm font-medium text-slate-700 hover:text-slate-950"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
         </div>
       )}
     </div>

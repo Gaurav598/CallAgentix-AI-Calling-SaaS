@@ -1,54 +1,68 @@
 # CallAgentix
 
-CallAgentix is a responsive B2B website that presents an AI voice-calling product concept for sales and customer support. Teams need a clear way to explore proposed agent, campaign, and support workflows before a calling platform is available.
+CallAgentix is a Next.js workspace for AI voice support and consented outbound sales calling. The public site keeps its **scripted demonstration** and illustrative screens; production records are kept separately in PostgreSQL. No demo call, lead, callback, or appointment is inserted into production data.
 
-## Implemented features
+## What works
 
-- Next.js marketing pages with responsive layouts and Framer Motion transitions.
-- Illustrative agent, campaign, transcript, and support dashboard screens.
-- A timed scripted conversation player with browser-generated ring and connect tones.
-- A contact-form **preview** that validates input locally. It does not transmit or retain requests.
-- Metadata, sitemap, robots rules, web manifest, and an Open Graph image.
+- Company signup/login with salted scrypt password hashes, hashed 30-day HTTP-only session cookies, origin checks, and login attempt limits.
+- Company-scoped settings, FAQs, support and sales assistant configuration, phone numbers, contacts, campaigns, calls, leads, callbacks, handoffs, and analytics in PostgreSQL.
+- Vapi adapter isolated in `lib/server/provider.ts`: saved assistants, inbound number routing, one-at-a-time outbound calls, authenticated webhooks, call status, end-of-call transcripts, summaries, ended reasons, and provider costs.
+- Consent source and timestamp required for outbound contacts. Explicit opt-out blocks dispatch; calls are limited to weekdays and configured local hours. There is no automatic dialer or scheduler.
+- Recording off by default. An Enterprise Vapi recording consent plan and private S3-compatible bucket are required to enable it. Only recordings with `compliance.recordingConsent.grantedAt` are copied into tenant-prefixed private object keys and served through an authenticated route.
+- **Safe mock mode** by default: workspace/database flows run, but outbound dispatch returns a clear error and inbound mock numbers are never marked live.
 
-This repository does **not** contain a dialer, telephony integration, live LLM conversation engine, CRM sync, multi-tenant backend, newsletter service, or deployed contact endpoint. Dashboard figures and conversation outcomes are examples.
-
-## Architecture and stack
-
-```mermaid
-flowchart LR
-  Browser --> Next[Next.js 14 App Router]
-  Next --> Sections[React / Tailwind sections]
-  Sections --> Demo[Scripted visual demo and browser tones]
-  Sections --> Preview[Local contact-form state]
-```
-
-TypeScript, React 18, Tailwind CSS 3, Framer Motion, and Lucide provide the frontend. `lib/demo-audio.ts` generates call tones; `components/sections/LiveDemo.tsx` supplies the scripted visual demo.
+Leads, callbacks, handoffs, and call outcomes are created by a human reviewing a completed call. The AI is instructed not to claim a booking or follow-up it did not actually perform. Appointment booking and live human transfer are not implemented.
 
 ## Local setup
 
-Requires Node.js 20 and npm. From this directory:
+Requires Node.js 20.9+ and PostgreSQL 16+.
 
 ```bash
 npm ci
 cp .env.example .env.local
+# Edit DATABASE_URL in .env.local; create that PostgreSQL database first.
+export DATABASE_URL='postgresql://USER:PASSWORD@localhost:5432/callagentix'
+npm run migrate
 npm run dev
 ```
 
-Open `http://localhost:3000`. `NEXT_PUBLIC_SITE_URL` is optional locally; set it to the actual HTTPS origin for production metadata and sitemap generation.
+Open `http://localhost:3000/workspace`. Set `APP_BASE_URL=http://localhost:3000` and `PROVIDER_MODE=mock` in `.env.local` for local use. The migration runner applies numbered `db/*.sql` files once, under a PostgreSQL advisory lock. Run it before each deployment.
 
-## Validation and deployment
+## Enable live Vapi calls
+
+1. Deploy the app at a public HTTPS URL and set both `APP_BASE_URL` and `NEXT_PUBLIC_SITE_URL` to it.
+2. Create a Vapi account with billing/calling enabled. Set its private API key as `VAPI_API_KEY` and `PROVIDER_MODE=vapi` on the server.
+3. In Vapi, create a **Custom Credential** of type Bearer Token. Use header `Authorization`, enable the Bearer prefix, and set a long random token. Put its ID in `VAPI_WEBHOOK_CREDENTIAL_ID` and the same token in `VAPI_WEBHOOK_TOKEN`. The app provisions saved assistants with `https://YOUR_HOST/api/webhooks/vapi` as their server URL.
+4. In the workspace, save company/agent settings to provision support and sales assistants. Buy or import a phone number in Vapi, then enter its E.164 number and **Vapi phone number ID** in Numbers. The app verifies the number with Vapi and assigns the support assistant for inbound calls. Free Vapi numbers are inbound-only; outbound campaigns require an outbound-capable imported number (for example Twilio/Telnyx or a supported BYO provider).
+5. Add contacts only after documenting their permission to receive calls. Create a campaign, add contacts, activate it, and use **Call next eligible contact** during the configured local weekday window. Each click requests one live call; call status and transcripts come from authenticated Vapi events.
+6. Verify one inbound call and one consented outbound call using numbers you control. Check Vapi webhook logs if the call appears in Vapi but not in CallAgentix.
+
+Vapi server credentials on [saved assistants](https://docs.vapi.ai/server-url/server-authentication) are deliberate: Vapi may omit credentials for request-supplied transient assistant server URLs. Outbound payloads follow [Vapi outbound calling](https://docs.vapi.ai/calls/outbound-calling); number assignment uses [Update Phone Number](https://docs.vapi.ai/api-reference/phone-numbers/update). Call statuses and reports use [server events](https://docs.vapi.ai/server-url/events).
+
+### Recording
+
+Recording requires a Vapi **Enterprise** account with recording consent plan access. Set `VAPI_RECORDING_CONSENT_CONFIGURED=true` only after confirming that entitlement, and configure `S3_BUCKET`, `S3_REGION`, and server-side AWS credentials (or workload identity). The app provisions a stay-on-line recording consent plan and asks Vapi to record only after consent. Verify both accept and decline paths with a test call before enabling recording for any company. The app copies only consented recordings through Vapi's [authenticated artifact endpoint](https://docs.vapi.ai/assistants/retrieve-call-artifacts); transient signed URLs are never stored. See [Vapi recording consent plans](https://docs.vapi.ai/security-and-privacy/recording-consent-plan).
+
+## Deployment
+
+`Dockerfile` builds the standalone Next.js server and applies migrations on startup whenever `DATABASE_URL` is set (so standalone public-site previews still boot without a database). `docker-compose.yml` provides an example app + PostgreSQL deployment. Set `POSTGRES_PASSWORD` and all values in a noncommitted `.env`, then run `docker compose up --build`. For a public deployment, use managed PostgreSQL with backups, HTTPS/TLS, a private object bucket, secret management, and a durable app host. Set `APP_BASE_URL` to the public HTTPS origin; do not expose PostgreSQL publicly.
+
+Environment variables are documented in [.env.example](.env.example). No API keys are checked in.
+
+## Validation
 
 ```bash
-npx tsc --noEmit
+npm run migrate
+npm test
 npm run lint
 npm run build
-npm start
 ```
 
-There is no automated test suite. Check the layout at mobile and desktop widths, play the scripted demo, and verify that the form states it is only a preview. Deploy as a standard Next.js application with Node.js support and configure `NEXT_PUBLIC_SITE_URL`. Connect a real form service only after adding consent, abuse protection, and data handling policies. No external API keys are required for the current website.
+With a PostgreSQL test database and the production server running, `node scripts/http-smoke.mjs` exercises registration, settings, FAQ, consent rejection/acceptance, number, campaign, mock dispatch safety, opt-out, origin rejection, and tenant isolation. The test cleans up its own company records. `tests/core.test.ts` checks password hashing, calling windows, prompt safety, webhook auth, and idempotent inbound persistence.
 
-## Attribution and licensing
+## Current limits before production launch
 
-The maintainer confirmed publication rights for the application source. The original nine MP3 recordings are excluded from this repository because their redistribution rights could not be verified. The CallAgentix SVG mark was created for this rebrand. The local snapshot has no source Git history or root license file; no exclusive ownership of third-party assets is asserted.
-
-Repository: [Gaurav598/CallAgentix-AI-Calling-SaaS](https://github.com/Gaurav598/CallAgentix-AI-Calling-SaaS)
+- Live Vapi calls and recording have not been verified without account credentials, a real number, public HTTPS endpoint, and (for recording) Enterprise consent entitlement and object storage.
+- Campaign calling is intentionally manual, one contact per click. There is no bulk scheduler, queue worker, or automatic retry after a provider failure.
+- Outcomes and follow-ups require human review; no calendar or CRM integration, live transfer, or appointment booking exists.
+- Add jurisdiction-specific calling/recording policy review, retention/deletion rules, email verification and password reset, operational monitoring, and load testing before broad rollout.
