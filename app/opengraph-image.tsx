@@ -26,10 +26,10 @@ export default function OpenGraphImage() {
           CALLAGENTIX
         </div>
         <div style={{ display: "flex", marginTop: 28, fontSize: 68, fontWeight: 700, letterSpacing: -2 }}>
-          Explore AI calling workflows.
+          Configure voice AI.
         </div>
         <div style={{ display: "flex", marginTop: 8, fontSize: 68, fontWeight: 700, letterSpacing: -2, color: "#d4d4d8" }}>
-          Watch a scripted call.
+          Run consented calls.
         </div>
         <div style={{ display: "flex", marginTop: 36, fontSize: 28, color: "#a1a1aa" }}>
           AI voice agents for outbound sales and inbound support calls.

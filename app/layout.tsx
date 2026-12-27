@@ -44,9 +44,9 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "CallAgentix — AI voice-calling product preview",
+    title: "CallAgentix — AI voice workspace for sales & support",
     description:
-      "Explore AI voice-calling workflows for sales and support through an interactive product website and scripted demonstration.",
+      "Multi-tenant AI calling workspace backed by PostgreSQL and Vapi, with consent guardrails, live prompt preview, and a scripted call demo.",
     url: "/",
     siteName: "CallAgentix",
     type: "website",
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "CallAgentix — AI voice agents for sales & support",
     description:
-      "Explore the CallAgentix product concept and scripted call demonstration.",
+      "Configure voice AI agents, run consented campaigns, and review outcomes with CallAgentix.",
     images: ["/opengraph-image"],
   },
   icons: {
@@ -100,14 +100,14 @@ export default function RootLayout({
                   url: siteUrl,
                   logo: `${siteUrl}/brand/callagentix-mark.svg`,
                   description:
-                    "AI voice-calling product website and interactive demonstration.",
+                    "Multi-tenant AI voice-calling workspace for inbound support and consented outbound campaigns.",
                 },
                 {
                   "@type": "WebSite",
                   name: "CallAgentix",
                   url: siteUrl,
                   description:
-                    "AI voice-calling product preview for sales and support.",
+                    "AI voice-calling workspace for sales and support with a scripted demonstration.",
                 },
                 {
                   "@type": "SoftwareApplication",
@@ -116,7 +116,7 @@ export default function RootLayout({
                   operatingSystem: "Web",
                   url: siteUrl,
                   description:
-                    "Interactive website presenting AI calling workflows with a scripted visual demonstration.",
+                    "Next.js, PostgreSQL, and Vapi workspace for configuring AI voice agents, managing consented campaigns, and reviewing call outcomes.",
                 },
               ],
             }),

@@ -52,16 +52,35 @@ Recording requires a Vapi **Enterprise** account with recording consent plan acc
 
 Environment variables are documented in [.env.example](.env.example). No API keys are checked in.
 
+## API & database overview
+
+Migrations in `db/` run automatically on container startup (when `DATABASE_URL` is set) or via `npm run migrate` under a PostgreSQL advisory lock:
+
+- `db/001_init.sql` — organizations, users, sessions, login_attempts, organization_settings, faqs, phone_numbers, contacts, campaigns, campaign_contacts, calls, leads, callbacks, handoffs, webhook_events.
+- `db/002_number_capabilities.sql` — `phone_numbers.outbound_enabled`.
+- `db/003_flagship_features.sql` — per-org voice/model/language/duration settings, `knowledge_dirty`, FAQ categories & `updated_at`, `calls.notes`, `demo_inquiries`, and query indexes.
+
+Route map:
+
+- `GET /api/health` — app + PostgreSQL readiness (used by Docker `HEALTHCHECK`).
+- `POST /api/inquiries` — public demo-request lead capture with honeypot and rate limiting.
+- `GET /api/auth/me`, `POST /api/auth/register|login|logout` — scrypt auth with hashed 30-day HTTP-only sessions and origin checks.
+- `GET /api/app/bootstrap` — tenant-scoped workspace payload, analytics trend, and capabilities.
+- `GET /api/app/export?kind=calls|contacts|leads` — formula-safe RFC 4180 CSV export.
+- `POST /api/app/{settings,faqs,faq-update,faq-delete,numbers,number-delete,contacts,contacts-import,contact-optout,campaigns,campaign-delete,campaign-contacts,campaign-contact-remove,campaign-status,dispatch,call-review,recording-retry,followup-status}` — authenticated workspace mutations.
+- `GET /api/recordings/[id]` — authenticated private S3 byte-range audio streaming.
+- `POST /api/webhooks/vapi` — Bearer-authenticated, atomically idempotent Vapi event handler.
+
 ## Validation
 
 ```bash
-npm run migrate
-npm test
+npx tsc --noEmit
 npm run lint
+npm test
 npm run build
 ```
 
-With a PostgreSQL test database and the production server running, `node scripts/http-smoke.mjs` exercises registration, settings, FAQ, consent rejection/acceptance, number, campaign, mock dispatch safety, opt-out, origin rejection, and tenant isolation. The test cleans up its own company records. `tests/core.test.ts` checks password hashing, calling windows, prompt safety, webhook auth, and idempotent inbound persistence.
+With PostgreSQL and the running server, `node scripts/http-smoke.mjs` verifies health, public inquiries, auth, custom voice/model/language settings, `knowledge_dirty` sync, FAQ CRUD, bulk CSV import/export, consent rejection/acceptance, opt-out suppression, draft campaign CRUD, mock dispatch safety, origin rejection, and multi-tenant isolation. All synthetic records are cleaned up automatically. `tests/core.test.ts` runs 8 tests covering salted scrypt hashing, calling windows, input/timestamp/cost validation, CSV parsing & formula-injection escaping, system prompt generation, webhook auth, Vapi API contracts, and idempotent PostgreSQL webhook persistence (preserving cost on null updates).
 
 ## Current limits before production launch
 
