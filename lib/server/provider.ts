@@ -4,9 +4,18 @@ import {
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
+import { buildAssistantSystemPrompt } from "../prompt";
 
 export const providerMode = () =>
   process.env.PROVIDER_MODE === "vapi" ? "vapi" : "mock";
+
+export const recordingReady = () =>
+  process.env.VAPI_RECORDING_CONSENT_CONFIGURED === "true" &&
+  Boolean(process.env.S3_BUCKET && process.env.S3_REGION);
+
+export const storageConfigured = () =>
+  Boolean(process.env.S3_BUCKET && process.env.S3_REGION);
+
 export class ProviderError extends Error {}
 
 async function vapi(path: string, method = "GET", body?: unknown) {
@@ -28,42 +37,55 @@ async function vapi(path: string, method = "GET", body?: unknown) {
     );
   return response.json();
 }
+
 export type AgentConfig = {
   company: string;
   instructions: string;
-  faqs: { question: string; answer: string }[];
+  faqs: { question: string; answer: string; category?: string }[];
   greeting: string;
   kind: "support" | "sales";
   recording: boolean;
+  voiceId?: string;
+  model?: string;
+  language?: string;
+  maxDurationSeconds?: number;
 };
+
 export function assistantPayload(input: AgentConfig) {
-  const faq = input.faqs
-    .map((x) => `Q: ${x.question}\nA: ${x.answer}`)
-    .join("\n\n");
-  const purpose =
-    input.kind === "support"
-      ? "Resolve customer support questions. If unsure, say a human will follow up."
-      : "Speak only to a person who agreed to receive this call. Ask permission to continue, respect refusal, and never invent an appointment.";
+  const voiceId = input.voiceId || process.env.VAPI_VOICE_ID || "Elliot";
+  const modelName = input.model || process.env.VAPI_MODEL || "gpt-4o-mini";
+  const maxDurationSeconds = Math.min(
+    Math.max(input.maxDurationSeconds ?? 900, 60),
+    3600,
+  );
+  const credentialId = process.env.VAPI_WEBHOOK_CREDENTIAL_ID;
+
   return {
     name: `${input.company.slice(0, 24)} ${input.kind}`.slice(0, 40),
     firstMessage: input.greeting,
     model: {
       provider: "openai",
-      model: process.env.VAPI_MODEL || "gpt-4o-mini",
+      model: modelName,
       messages: [
         {
           role: "system",
-          content: `You are the AI voice agent for ${input.company}. ${purpose}\nCompany instructions:\n${input.instructions}\nFAQs:\n${faq}\nSay you are an AI assistant. If the caller asks to stop, acknowledge and end. Do not claim an appointment, callback, lead or handoff was created unless a human confirms it.`,
+          content: buildAssistantSystemPrompt({
+            company: input.company,
+            instructions: input.instructions,
+            faqs: input.faqs,
+            kind: input.kind,
+            language: input.language,
+          }),
         },
       ],
     },
-    voice: { provider: "vapi", voiceId: process.env.VAPI_VOICE_ID || "Elliot" },
+    voice: { provider: "vapi", voiceId },
     server: {
       url: new URL(
         "/api/webhooks/vapi",
         process.env.APP_BASE_URL || "http://localhost:3000",
       ).toString(),
-      credentialId: process.env.VAPI_WEBHOOK_CREDENTIAL_ID,
+      ...(credentialId ? { credentialId } : {}),
     },
     serverMessages: ["status-update", "end-of-call-report"],
     artifactPlan: {
@@ -81,16 +103,17 @@ export function assistantPayload(input: AgentConfig) {
               voice: {
                 provider: "vapi",
                 version: 2,
-                voiceId: process.env.VAPI_VOICE_ID || "Elliot",
+                voiceId,
               },
               waitSeconds: 3,
             },
           },
         }
       : {}),
-    maxDurationSeconds: 900,
+    maxDurationSeconds,
   };
 }
+
 export async function upsertAssistant(
   existingId: string | null,
   input: AgentConfig,
@@ -112,6 +135,7 @@ export async function upsertAssistant(
   );
   return String(result.id);
 }
+
 export async function connectNumber(
   providerId: string,
   number: string,
@@ -133,6 +157,7 @@ export async function connectNumber(
     ].includes(current.provider),
   };
 }
+
 export async function createOutboundCall(
   assistantId: string,
   phoneNumberId: string,
@@ -147,6 +172,7 @@ export async function createOutboundCall(
   if (!result.id) throw new ProviderError("Vapi did not return a call ID");
   return String(result.id);
 }
+
 export function webhookAuthorized(header: string | null) {
   const expected = process.env.VAPI_WEBHOOK_TOKEN;
   if (!expected || !header?.startsWith("Bearer ")) return false;
@@ -154,6 +180,7 @@ export function webhookAuthorized(header: string | null) {
   const b = createHash("sha256").update(expected).digest();
   return timingSafeEqual(a, b);
 }
+
 function storage() {
   if (!process.env.S3_BUCKET || !process.env.S3_REGION) return null;
   return {
@@ -165,6 +192,7 @@ function storage() {
     }),
   };
 }
+
 export async function storeRecording(
   orgId: string,
   callId: string,
@@ -210,11 +238,16 @@ export async function storeRecording(
   );
   return key;
 }
-export async function readRecording(key: string) {
+
+export async function readRecording(key: string, range?: string | null) {
   const target = storage();
   if (!target) throw new ProviderError("Recording storage is not configured");
   const result = await target.client.send(
-    new GetObjectCommand({ Bucket: target.bucket, Key: key }),
+    new GetObjectCommand({
+      Bucket: target.bucket,
+      Key: key,
+      ...(range ? { Range: range } : {}),
+    }),
   );
   return result;
 }

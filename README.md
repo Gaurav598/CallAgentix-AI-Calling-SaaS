@@ -4,11 +4,14 @@ CallAgentix is a Next.js workspace for AI voice support and consented outbound s
 
 ## What works
 
-- Company signup/login with salted scrypt password hashes, hashed 30-day HTTP-only session cookies, origin checks, and login attempt limits.
-- Company-scoped settings, FAQs, support and sales assistant configuration, phone numbers, contacts, campaigns, calls, leads, callbacks, handoffs, and analytics in PostgreSQL.
-- Vapi adapter isolated in `lib/server/provider.ts`: saved assistants, inbound number routing, one-at-a-time outbound calls, authenticated webhooks, call status, end-of-call transcripts, summaries, ended reasons, and provider costs.
-- Consent source and timestamp required for outbound contacts. Explicit opt-out blocks dispatch; calls are limited to weekdays and configured local hours. There is no automatic dialer or scheduler.
-- Recording off by default. An Enterprise Vapi recording consent plan and private S3-compatible bucket are required to enable it. Only recordings with `compliance.recordingConsent.grantedAt` are copied into tenant-prefixed private object keys and served through an authenticated route.
+- Company signup/login with salted scrypt password hashes, hashed 30-day HTTP-only session cookies, origin checks, input caps, login attempt limits, and automatic expired-record pruning.
+- Company-scoped workspace in PostgreSQL (`Overview` analytics with 7-day trend & outcome breakdown + onboarding checklist, `Company & agent` with per-org voice/model/language/duration controls and live system prompt preview, categorized `FAQs` with search/edit and unpublished-changes badge, interactive local `Sandbox` with optional browser voice narration, `Numbers`, `Contacts` with bulk CSV import/export & opt-out suppression, `Campaigns` with draft CRUD/progress tracking/calling-window status, `Calls` with filters/CSV export/transcripts/range-streamed recordings, and `Follow-ups` with overdue indicators).
+- Vapi adapter isolated in `lib/server/provider.ts`: saved assistants, inbound number routing, one-at-a-time outbound calls, atomic idempotent webhooks (with strict timestamp and null-safe cost parsing), call status, end-of-call transcripts, summaries, ended reasons, and provider costs.
+- Public demo-request modal wired to `POST /api/inquiries` (saves to `demo_inquiries` in PostgreSQL with honeypot + rate limit when configured, or validates honestly in preview mode without a database).
+- Consent source and timestamp required for outbound contacts. Explicit opt-out blocks re-adding and dispatch; calls are limited to weekdays and configured local hours. There is no automatic dialer or scheduler.
+- Recording off by default. An Enterprise Vapi recording consent plan and private S3-compatible bucket are required to enable it. Only recordings with `compliance.recordingConsent.grantedAt` are copied into tenant-prefixed private object keys and served through an authenticated byte-range streaming route.
+- Operational health endpoint at `GET /api/health` (used by Docker `HEALTHCHECK`) and hardened HTTP security headers in `next.config.mjs`.
+- Public landing page with Server Component shell, interactive product module previews, hydration-safe multilingual showcase, and multi-scenario scripted demo player (Pause/Resume, Restart, tone mute, optional Web Speech narration, simulated webhook event log).
 - **Safe mock mode** by default: workspace/database flows run, but outbound dispatch returns a clear error and inbound mock numbers are never marked live.
 
 Leads, callbacks, handoffs, and call outcomes are created by a human reviewing a completed call. The AI is instructed not to claim a booking or follow-up it did not actually perform. Appointment booking and live human transfer are not implemented.

@@ -12,6 +12,9 @@
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",
+    "@fontsource-variable/dm-sans": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/space-grotesk": "^6.0.0",
     "clsx": "^2.1.1",
     "framer-motion": "^11.18.2",
     "lucide-react": "^0.453.0",

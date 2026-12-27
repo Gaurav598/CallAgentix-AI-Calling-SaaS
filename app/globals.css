@@ -4,6 +4,9 @@
 
 @layer base {
   :root {
+    --font-sans: "DM Sans Variable", system-ui, sans-serif;
+    --font-display: "Space Grotesk Variable", "DM Sans Variable", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
     --background: 210 25% 98%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;

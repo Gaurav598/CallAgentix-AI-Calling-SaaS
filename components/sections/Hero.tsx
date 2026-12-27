@@ -19,11 +19,10 @@ import {
 } from "@/components/product/DashboardFrame";
 
 interface HeroProps {
-  onOpenDemo: () => void;
-  onOpenSales?: () => void;
+  onOpenContact: () => void;
 }
 
-export function Hero({ onOpenDemo, onOpenSales }: HeroProps) {
+export function Hero({ onOpenContact }: HeroProps) {
   return (
     <section className="relative pt-28 pb-16 md:pt-32 md:pb-24 overflow-hidden">
       <Atmosphere variant="dense" />
@@ -49,7 +48,7 @@ export function Hero({ onOpenDemo, onOpenSales }: HeroProps) {
                 <span className="absolute inset-0 rounded-full bg-emerald-500/50 animate-ping" />
                 <span className="relative h-2 w-2 rounded-full bg-emerald-500" />
               </span>
-              AI calling workspace + product demo
+              AI calling workspace + live demo
             </motion.div>
 
             <motion.h1
@@ -71,9 +70,9 @@ export function Hero({ onOpenDemo, onOpenSales }: HeroProps) {
               transition={{ delay: 0.12 }}
               className="text-base sm:text-lg text-neutral-700 max-w-md leading-relaxed mb-8 font-medium"
             >
-              Create your company workspace, set up support and sales agents,
-              and connect a calling provider. The screens below remain
-              illustrative; the scripted demo is clearly marked.
+              Launch a company workspace backed by PostgreSQL, configure support
+              and sales agents, enforce consent &amp; calling windows, and
+              review call outcomes — or test the scripted demo below.
             </motion.p>
 
             <motion.div
@@ -86,8 +85,12 @@ export function Hero({ onOpenDemo, onOpenSales }: HeroProps) {
                 Open workspace
                 <ArrowRight className="w-4 h-4" />
               </Link>
-              <button onClick={onOpenSales} className="btn-secondary">
-                Explore contact form
+              <button
+                type="button"
+                onClick={onOpenContact}
+                className="btn-secondary"
+              >
+                Request a demo
               </button>
             </motion.div>
 
@@ -98,13 +101,13 @@ export function Hero({ onOpenDemo, onOpenSales }: HeroProps) {
               className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-neutral-800"
             >
               <span className="inline-flex items-center gap-1.5">
-                <BookOpen className="w-4 h-4" /> Agents · knowledge · versions
+                <BookOpen className="w-4 h-4" /> Agents · FAQs · prompt preview
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <PhoneCall className="w-4 h-4" /> Campaigns + inbound
+                <PhoneCall className="w-4 h-4" /> Consented outbound + inbound
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Radio className="w-4 h-4" /> Multilingual · 24/7 support
+                <Radio className="w-4 h-4" /> Multilingual · human review
               </span>
             </motion.div>
 

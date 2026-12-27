@@ -34,7 +34,8 @@ export const FOOTER_COLUMNS = [
   {
     title: "Company",
     links: [
-      { label: "Contact", href: "#pricing" },
+      { label: "Workspace", href: "/workspace" },
+      { label: "Contact", href: "#contact" },
     ],
   },
 ];

@@ -32,13 +32,14 @@ export function HowItWorks() {
       <Atmosphere />
       <div className="site-shell relative z-10">
         <div className="max-w-2xl mb-12">
-          <p className="section-label mb-3">Proposed product workflow</p>
+          <p className="section-label mb-3">How CallAgentix works</p>
           <h2 className="headline text-4xl sm:text-5xl lg:text-6xl mb-4 max-w-[14ch]">
-            From knowledge to a proposed call flow.
+            From knowledge to reviewed call outcomes.
           </h2>
           <p className="text-base sm:text-lg text-neutral-700 leading-relaxed font-medium max-w-xl">
-            Explore the intended flow from agent setup to calls and review. This repository
-            implements the website and demonstration, not the calling backend.
+            Configure your company instructions and FAQs, connect a Vapi phone
+            number or stay in safe mock mode, and review transcripts and
+            follow-ups in one workspace.
           </p>
         </div>
 

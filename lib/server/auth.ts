@@ -10,10 +10,12 @@ import { query } from "./db";
 const COOKIE = "callagentix_session";
 const hash = (value: string) =>
   createHash("sha256").update(value).digest("hex");
+
 export function passwordHash(password: string) {
   const salt = randomBytes(16).toString("hex");
   return `${salt}:${scryptSync(password, salt, 64).toString("hex")}`;
 }
+
 export function verifyPassword(password: string, stored: string) {
   const [salt, digest] = stored.split(":");
   if (!salt || !digest || digest.length !== 128) return false;
@@ -22,6 +24,20 @@ export function verifyPassword(password: string, stored: string) {
     Buffer.from(digest, "hex"),
   );
 }
+
+export async function pruneExpiredAuthRecords() {
+  try {
+    await Promise.all([
+      query("DELETE FROM sessions WHERE expires_at <= now()"),
+      query(
+        "DELETE FROM login_attempts WHERE attempted_at <= now() - interval '1 hour'",
+      ),
+    ]);
+  } catch {
+    // Non-fatal opportunistic cleanup
+  }
+}
+
 export async function createSession(userId: string) {
   const token = randomBytes(32).toString("base64url");
   await query(
@@ -40,6 +56,7 @@ export async function createSession(userId: string) {
     maxAge: 30 * 86400,
   });
 }
+
 export async function currentUser() {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) return null;
@@ -54,12 +71,14 @@ export async function currentUser() {
   );
   return result.rows[0] ?? null;
 }
+
 export async function clearSession() {
   const token = (await cookies()).get(COOKIE)?.value;
   if (token)
     await query("DELETE FROM sessions WHERE token_hash=$1", [hash(token)]);
   (await cookies()).delete(COOKIE);
 }
+
 export function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
   if (!origin) return false;
