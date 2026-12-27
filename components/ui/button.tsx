@@ -3,35 +3,46 @@
 import React, { forwardRef } from "react";
 import { cn } from "@/lib/utils";
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "secondary" | "outline" | "ghost" | "silver";
+export interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: "primary" | "secondary" | "outline" | "ghost" | "dark";
   size?: "sm" | "md" | "lg" | "icon";
   isLoading?: boolean;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant = "primary", size = "md", isLoading, children, disabled, ...props }, ref) => {
+  (
+    {
+      className,
+      variant = "primary",
+      size = "md",
+      isLoading,
+      children,
+      disabled,
+      ...props
+    },
+    ref,
+  ) => {
     const baseStyles =
-      "relative inline-flex items-center justify-center font-medium tracking-tight transition-all duration-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/40 disabled:pointer-events-none disabled:opacity-50 select-none active:scale-[0.98]";
+      "relative inline-flex items-center justify-center font-semibold tracking-tight transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 disabled:pointer-events-none disabled:opacity-50 select-none active:scale-[0.98]";
 
     const variants = {
       primary:
-        "bg-white text-black hover:bg-zinc-200 shadow-[0_0_24px_rgba(255,255,255,0.22)] hover:shadow-[0_0_32px_rgba(255,255,255,0.35)] border border-white/60",
+        "bg-[#050505] text-white hover:bg-neutral-800 border border-[#050505] shadow-[0_12px_28px_-14px_rgba(0,0,0,0.45)]",
       secondary:
-        "bg-zinc-900/90 text-zinc-100 hover:bg-zinc-800 border border-white/10 hover:border-white/25 shadow-[0_4px_20px_rgba(0,0,0,0.5)]",
+        "bg-white text-slate-900 hover:bg-slate-50 border border-slate-300 shadow-sm",
       outline:
-        "bg-transparent text-zinc-300 hover:text-white border border-white/15 hover:border-white/40 hover:bg-white/[0.04]",
+        "bg-transparent text-slate-700 hover:text-slate-950 border border-slate-300 hover:border-slate-900 hover:bg-slate-50",
       ghost:
-        "bg-transparent text-zinc-400 hover:text-white hover:bg-white/[0.06]",
-      silver:
-        "bg-gradient-to-b from-zinc-100 to-zinc-300 text-black font-semibold border border-white hover:from-white hover:to-zinc-200 shadow-[0_0_20px_rgba(255,255,255,0.18)]",
+        "bg-transparent text-slate-600 hover:text-slate-950 hover:bg-slate-100",
+      dark: "bg-white text-slate-950 hover:bg-slate-100 border border-white/80 shadow-sm",
     };
 
     const sizes = {
-      sm: "h-8 px-3 text-xs rounded-md gap-1.5",
-      md: "h-10 px-4 py-2 text-sm rounded-lg gap-2",
-      lg: "h-12 px-6 text-sm font-semibold rounded-lg gap-2.5",
-      icon: "h-10 w-10 rounded-lg justify-center",
+      sm: "h-8 px-3 text-xs rounded-lg gap-1.5",
+      md: "h-10 px-4 py-2 text-sm rounded-xl gap-2",
+      lg: "h-12 px-6 text-sm rounded-full gap-2.5",
+      icon: "h-10 w-10 rounded-xl justify-center",
     };
 
     return (
@@ -43,12 +54,20 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {isLoading && (
           <svg
-            className="animate-spin h-4 w-4 text-current mr-1.5"
+            className="animate-spin h-4 w-4 text-current"
             xmlns="http://www.w3.org/2000/svg"
             fill="none"
             viewBox="0 0 24 24"
+            aria-hidden
           >
-            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+            <circle
+              className="opacity-25"
+              cx="12"
+              cy="12"
+              r="10"
+              stroke="currentColor"
+              strokeWidth="4"
+            />
             <path
               className="opacity-75"
               fill="currentColor"
@@ -59,7 +78,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         {children}
       </button>
     );
-  }
+  },
 );
 
 Button.displayName = "Button";

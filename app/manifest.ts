@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "AI voice agents for outbound sales and inbound customer support.",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#ffffff",
+    background_color: "#f4f7fb",
+    theme_color: "#eef3f8",
     icons: [
       {
         src: "/brand/callagentix-mark.svg",

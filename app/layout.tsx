@@ -1,26 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Grotesk, DM_Sans, JetBrains_Mono } from "next/font/google";
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ["latin"],
-  variable: "--font-display",
-  display: "swap",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
 
 export const viewport: Viewport = {
   themeColor: "#eef3f8",
@@ -33,7 +17,7 @@ export const metadata: Metadata = {
     template: "%s | CallAgentix",
   },
   description:
-    "CallAgentix is a B2B AI voice-calling product website with a scripted demonstration and illustrative sales and support workflows.",
+    "CallAgentix workspace for AI voice support and consented sales calls, with a clearly labeled scripted product demo.",
   applicationName: "CallAgentix",
   category: "Artificial intelligence",
   keywords: [
@@ -60,20 +44,27 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "CallAgentix — AI voice-calling product preview",
+    title: "CallAgentix — AI voice workspace for sales & support",
     description:
-      "Explore AI voice-calling workflows for sales and support through an interactive product website and scripted demonstration.",
+      "Multi-tenant AI calling workspace backed by PostgreSQL and Vapi, with consent guardrails, live prompt preview, and a scripted call demo.",
     url: "/",
     siteName: "CallAgentix",
     type: "website",
     locale: "en_IN",
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "CallAgentix AI voice sales and support" }],
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "CallAgentix AI voice sales and support",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "CallAgentix — AI voice agents for sales & support",
     description:
-      "Explore the CallAgentix product concept and scripted call demonstration.",
+      "Configure voice AI agents, run consented campaigns, and review outcomes with CallAgentix.",
     images: ["/opengraph-image"],
   },
   icons: {
@@ -90,9 +81,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body
-        className={`${dmSans.variable} ${spaceGrotesk.variable} ${jetbrainsMono.variable} font-sans antialiased selection:bg-[#0a0a0a] selection:text-white`}
-      >
+      <body className="font-sans antialiased selection:bg-[#0a0a0a] selection:text-white">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-black focus:px-4 focus:py-2 focus:text-sm focus:text-white"
@@ -111,14 +100,14 @@ export default function RootLayout({
                   url: siteUrl,
                   logo: `${siteUrl}/brand/callagentix-mark.svg`,
                   description:
-                    "AI voice-calling product website and interactive demonstration.",
+                    "Multi-tenant AI voice-calling workspace for inbound support and consented outbound campaigns.",
                 },
                 {
                   "@type": "WebSite",
                   name: "CallAgentix",
                   url: siteUrl,
                   description:
-                    "AI voice-calling product preview for sales and support.",
+                    "AI voice-calling workspace for sales and support with a scripted demonstration.",
                 },
                 {
                   "@type": "SoftwareApplication",
@@ -127,7 +116,7 @@ export default function RootLayout({
                   operatingSystem: "Web",
                   url: siteUrl,
                   description:
-                    "Interactive website presenting AI calling workflows with a scripted visual demonstration.",
+                    "Next.js, PostgreSQL, and Vapi workspace for configuring AI voice agents, managing consented campaigns, and reviewing call outcomes.",
                 },
               ],
             }),

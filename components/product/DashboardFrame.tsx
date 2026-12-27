@@ -14,14 +14,14 @@ import {
 } from "lucide-react";
 
 const NAV = [
-  { label: "Dashboard", icon: LayoutDashboard, active: false },
-  { label: "Agents", icon: Bot, active: false },
-  { label: "Flows", icon: GitBranch, active: false },
-  { label: "Customer Support", icon: Headset, active: false },
-  { label: "Sales", icon: Megaphone, active: false },
-  { label: "WhatsApp", icon: MessageCircle, active: false },
-  { label: "Analytics", icon: BarChart3, active: false },
-  { label: "Settings", icon: Settings, active: false },
+  { label: "Dashboard", icon: LayoutDashboard },
+  { label: "Agents", icon: Bot },
+  { label: "Flows", icon: GitBranch },
+  { label: "Customer Support", icon: Headset },
+  { label: "Sales", icon: Megaphone },
+  { label: "WhatsApp", icon: MessageCircle },
+  { label: "Analytics", icon: BarChart3 },
+  { label: "Settings", icon: Settings },
 ];
 
 export function DashboardFrame({
@@ -42,7 +42,7 @@ export function DashboardFrame({
       className={`rounded-2xl border border-[#d7e0ec] bg-[#f7f9fb]/95 shadow-[0_1px_0_rgba(255,255,255,0.85)_inset,0_24px_60px_-28px_rgba(15,23,42,0.4)] overflow-hidden backdrop-blur-sm ${className}`}
     >
       <div className="flex min-h-[380px]">
-        <aside className="hidden sm:flex w-[200px] shrink-0 flex-col border-r border-[#e2e8f0] bg-white">
+        <aside className="hidden sm:flex w-[196px] shrink-0 flex-col border-r border-[#e2e8f0] bg-white">
           <div className="flex items-center gap-2.5 px-3.5 py-3.5 border-b border-[#e2e8f0]">
             <Image
               src="/brand/callagentix-mark.svg"
@@ -52,14 +52,18 @@ export function DashboardFrame({
               className="h-7 w-7 rounded-md object-cover"
             />
             <div className="min-w-0">
-              <div className="text-[13px] font-semibold text-slate-900 leading-tight">CallAgentix</div>
-              <div className="text-[10px] text-slate-500 leading-tight">Voice control plane</div>
+              <div className="text-[13px] font-semibold text-slate-900 leading-tight">
+                CallAgentix
+              </div>
+              <div className="text-[10px] text-slate-500 leading-tight">
+                Voice control plane
+              </div>
             </div>
           </div>
           <div className="px-3 pt-3 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
             Workspace
           </div>
-          <nav className="px-2 pb-3 space-y-0.5">
+          <nav className="px-2 pb-3 space-y-0.5" aria-hidden>
             {NAV.map((item) => {
               const Icon = item.icon;
               const active = item.label === activeNav;
@@ -67,9 +71,7 @@ export function DashboardFrame({
                 <div
                   key={item.label}
                   className={`flex items-center gap-2 rounded-md px-2.5 py-2 text-[12px] font-medium ${
-                    active
-                      ? "bg-slate-100 text-slate-900"
-                      : "text-slate-500"
+                    active ? "bg-slate-100 text-slate-900" : "text-slate-500"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -82,7 +84,9 @@ export function DashboardFrame({
 
         <div className="flex-1 min-w-0 flex flex-col">
           <div className="px-4 sm:px-5 pt-4 pb-3 border-b border-[#e2e8f0] bg-white/70">
-            <h3 className="text-[15px] font-semibold text-slate-900">{title}</h3>
+            <h3 className="text-[15px] font-semibold text-slate-900">
+              {title}
+            </h3>
             {description ? (
               <p className="text-[12px] text-slate-500 mt-0.5">{description}</p>
             ) : null}

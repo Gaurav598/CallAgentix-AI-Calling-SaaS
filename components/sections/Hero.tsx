@@ -1,17 +1,28 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, BookOpen, Bot, Megaphone, PhoneCall, Radio, Users } from "lucide-react";
+import {
+  ArrowRight,
+  BookOpen,
+  Bot,
+  Megaphone,
+  PhoneCall,
+  Radio,
+  Users,
+} from "lucide-react";
 import { Atmosphere, SignalGraphic } from "@/components/ui/atmosphere";
-import { DashboardFrame, StatusBadge } from "@/components/product/DashboardFrame";
+import {
+  DashboardFrame,
+  StatusBadge,
+} from "@/components/product/DashboardFrame";
 
 interface HeroProps {
-  onOpenDemo: () => void;
-  onOpenSales?: () => void;
+  onOpenContact: () => void;
 }
 
-export function Hero({ onOpenDemo, onOpenSales }: HeroProps) {
+export function Hero({ onOpenContact }: HeroProps) {
   return (
     <section className="relative pt-28 pb-16 md:pt-32 md:pb-24 overflow-hidden">
       <Atmosphere variant="dense" />
@@ -37,7 +48,7 @@ export function Hero({ onOpenDemo, onOpenSales }: HeroProps) {
                 <span className="absolute inset-0 rounded-full bg-emerald-500/50 animate-ping" />
                 <span className="relative h-2 w-2 rounded-full bg-emerald-500" />
               </span>
-              AI calling product preview
+              AI calling workspace + live demo
             </motion.div>
 
             <motion.h1
@@ -46,11 +57,11 @@ export function Hero({ onOpenDemo, onOpenSales }: HeroProps) {
               transition={{ delay: 0.08 }}
               className="headline text-[2.75rem] sm:text-6xl lg:text-[4.35rem] mb-6 max-w-[11ch]"
             >
-              Explore voice AI.
+              Configure voice AI.
               <br />
-              Preview workflows.
+              Run consented calls.
               <br />
-              Watch the demo.
+              Review outcomes.
             </motion.h1>
 
             <motion.p
@@ -59,8 +70,9 @@ export function Hero({ onOpenDemo, onOpenSales }: HeroProps) {
               transition={{ delay: 0.12 }}
               className="text-base sm:text-lg text-neutral-700 max-w-md leading-relaxed mb-8 font-medium"
             >
-              Explore how AI-assisted sales and support calling could work. This website includes
-              illustrative product screens and a scripted conversation you can play through visually.
+              Launch a company workspace backed by PostgreSQL, configure support
+              and sales agents, enforce consent &amp; calling windows, and
+              review call outcomes — or test the scripted demo below.
             </motion.p>
 
             <motion.div
@@ -69,12 +81,16 @@ export function Hero({ onOpenDemo, onOpenSales }: HeroProps) {
               transition={{ delay: 0.16 }}
               className="flex flex-wrap items-center gap-3 mb-8"
             >
-              <button onClick={onOpenDemo} className="btn-primary">
-                Preview request
+              <Link href="/workspace" className="btn-primary">
+                Open workspace
                 <ArrowRight className="w-4 h-4" />
-              </button>
-              <button onClick={onOpenSales} className="btn-secondary">
-                Explore contact form
+              </Link>
+              <button
+                type="button"
+                onClick={onOpenContact}
+                className="btn-secondary"
+              >
+                Request a demo
               </button>
             </motion.div>
 
@@ -84,9 +100,15 @@ export function Hero({ onOpenDemo, onOpenSales }: HeroProps) {
               transition={{ delay: 0.22 }}
               className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-neutral-800"
             >
-              <span className="inline-flex items-center gap-1.5"><BookOpen className="w-4 h-4" /> Agents · knowledge · versions</span>
-              <span className="inline-flex items-center gap-1.5"><PhoneCall className="w-4 h-4" /> Campaigns + inbound</span>
-              <span className="inline-flex items-center gap-1.5"><Radio className="w-4 h-4" /> Multilingual · 24/7 support</span>
+              <span className="inline-flex items-center gap-1.5">
+                <BookOpen className="w-4 h-4" /> Agents · FAQs · prompt preview
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <PhoneCall className="w-4 h-4" /> Consented outbound + inbound
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Radio className="w-4 h-4" /> Multilingual · human review
+              </span>
             </motion.div>
 
             <SignalGraphic className="w-full max-w-sm mt-8 opacity-90" />
@@ -96,13 +118,21 @@ export function Hero({ onOpenDemo, onOpenSales }: HeroProps) {
             <motion.div
               initial={{ opacity: 0, y: 28 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.14, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+              transition={{
+                delay: 0.14,
+                duration: 0.7,
+                ease: [0.22, 1, 0.36, 1],
+              }}
               className="relative"
             >
               <div className="absolute -inset-4 rounded-[28px] bg-black/5 blur-2xl" />
               <motion.div
                 animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+                transition={{
+                  duration: 7,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
                 className="relative"
               >
                 <DashboardFrame
@@ -137,26 +167,39 @@ export function Hero({ onOpenDemo, onOpenSales }: HeroProps) {
 
                   <div className="grid gap-3 lg:grid-cols-2 mb-3">
                     <div className="rounded-xl border border-neutral-200 bg-white p-3">
-                      <div className="text-[12px] font-extrabold text-neutral-950 mb-2">Recent agents</div>
+                      <div className="text-[12px] font-extrabold text-neutral-950 mb-2">
+                        Recent agents
+                      </div>
                       {[
                         { name: "Ava", status: "PUBLISHED" },
                         { name: "Kabir", status: "PUBLISHED" },
                       ].map((agent) => (
-                        <div key={agent.name} className="flex items-center justify-between rounded-lg border border-neutral-200 px-2.5 py-2 mb-1.5 last:mb-0 bg-neutral-50">
+                        <div
+                          key={agent.name}
+                          className="flex items-center justify-between rounded-lg border border-neutral-200 px-2.5 py-2 mb-1.5 last:mb-0 bg-neutral-50"
+                        >
                           <div className="flex items-center gap-2 text-[12px] font-bold text-neutral-900">
                             <Bot className="h-3.5 w-3.5" />
                             {agent.name}
                           </div>
-                          <StatusBadge tone="success">{agent.status}</StatusBadge>
+                          <StatusBadge tone="success">
+                            {agent.status}
+                          </StatusBadge>
                         </div>
                       ))}
                     </div>
                     <div className="rounded-xl border border-neutral-200 bg-white p-3">
-                      <div className="text-[12px] font-extrabold text-neutral-950 mb-2">Active campaigns</div>
+                      <div className="text-[12px] font-extrabold text-neutral-950 mb-2">
+                        Active campaigns
+                      </div>
                       <div className="flex items-center justify-between rounded-lg border border-neutral-200 px-2.5 py-2 bg-neutral-50">
                         <div>
-                          <div className="text-[12px] font-bold text-neutral-900">Edoply Weekend Visit Drive</div>
-                          <div className="text-[10px] font-semibold text-neutral-500">Ava · Asia/Kolkata</div>
+                          <div className="text-[12px] font-bold text-neutral-900">
+                            Edoply Weekend Visit Drive
+                          </div>
+                          <div className="text-[10px] font-semibold text-neutral-500">
+                            Ava · Asia/Kolkata
+                          </div>
                         </div>
                         <StatusBadge tone="accent">RUNNING</StatusBadge>
                       </div>
@@ -164,12 +207,26 @@ export function Hero({ onOpenDemo, onOpenSales }: HeroProps) {
                   </div>
 
                   <div className="rounded-xl border border-neutral-200 bg-white p-3">
-                    <div className="text-[12px] font-extrabold text-neutral-950 mb-2">Recent calls</div>
+                    <div className="text-[12px] font-extrabold text-neutral-950 mb-2">
+                      Recent calls
+                    </div>
                     <div className="space-y-1.5">
                       {[
-                        { contact: "Riya Sharma", detail: "OUTBOUND · Ava", status: "AI_ACTIVE" },
-                        { contact: "Arjun Mehta", detail: "OUTBOUND · Ava", status: "COMPLETED" },
-                        { contact: "Priya Nair", detail: "INBOUND · Kabir", status: "HUMAN_HANDOFF" },
+                        {
+                          contact: "Riya Sharma",
+                          detail: "OUTBOUND · Ava",
+                          status: "AI_ACTIVE",
+                        },
+                        {
+                          contact: "Arjun Mehta",
+                          detail: "OUTBOUND · Ava",
+                          status: "COMPLETED",
+                        },
+                        {
+                          contact: "Priya Nair",
+                          detail: "INBOUND · Kabir",
+                          status: "HUMAN_HANDOFF",
+                        },
                       ].map((call, i) => (
                         <motion.div
                           key={call.contact}
@@ -179,8 +236,12 @@ export function Hero({ onOpenDemo, onOpenSales }: HeroProps) {
                           className="flex items-center justify-between rounded-lg border border-neutral-200 px-2.5 py-2 bg-neutral-50"
                         >
                           <div>
-                            <div className="text-[12px] font-bold text-neutral-900">{call.contact}</div>
-                            <div className="text-[10px] font-semibold text-neutral-500">{call.detail}</div>
+                            <div className="text-[12px] font-bold text-neutral-900">
+                              {call.contact}
+                            </div>
+                            <div className="text-[10px] font-semibold text-neutral-500">
+                              {call.detail}
+                            </div>
                           </div>
                           <StatusBadge>{call.status}</StatusBadge>
                         </motion.div>
